@@ -14,3 +14,5 @@ index,sha,timestamp,event,ref,pr_number,merged_pr,run_id,run_attempt,environment
 12,b64aa2dd487b9cdbfc400fd6b68e5580a2589482,2026-12-20T12:23:35Z,push,refs/heads/main,,4,50624642440,1,,True,47,47,0,0,0,0,100.0,92.89,97.8
 13,4a35e8bae44ed4ef2822c7322385cf216f7920da,2026-12-20T12:27:41Z,pull_request,refs/pull/5/merge,5,,50625035431,1,,False,47,47,0,0,0,0,100.0,92.89,100.0
 14,c73969ab3e7ed98b315f6dafd63768e683f7898c,2026-12-20T12:29:39Z,push,refs/heads/main,,5,50625251025,1,,True,47,47,0,0,0,0,100.0,92.89,100.0
+15,31b5b91b43f364d94b2cbefdbee40a005415526d,2026-12-20T12:32:55Z,pull_request,refs/pull/6/merge,6,,50625597224,1,,False,47,47,0,0,0,0,100.0,92.89,
+16,6b0cf1021f8a9ba657a6ad086dc9c70ff50b19e7,2026-12-20T12:37:35Z,push,refs/heads/main,,6,50626079590,1,,True,47,47,0,0,0,0,100.0,92.89,

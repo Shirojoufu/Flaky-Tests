@@ -1,14 +1,14 @@
 {
  "available": true,
- "run_index": 14,
- "sha": "c73969ab3e7ed98b315f6dafd63768e683f7898c",
+ "run_index": 16,
+ "sha": "6b0cf1021f8a9ba657a6ad086dc9c70ff50b19e7",
  "percent": 92.89,
  "statements": 1097,
  "covered": 1019,
  "threshold": 80.0,
  "baseline": {
-  "run_index": 12,
-  "sha": "b64aa2dd487b9cdbfc400fd6b68e5580a2589482",
+  "run_index": 14,
+  "sha": "c73969ab3e7ed98b315f6dafd63768e683f7898c",
   "percent": 92.89,
   "delta": 0.0
  },
@@ -34,16 +34,10 @@
   "flaky_detector/__main__.py"
  ],
  "diff": {
-  "changed_statements": 1,
-  "covered": 1,
-  "files": {
-   "flaky_detector/__init__.py": {
-    "changed_statements": 1,
-    "covered": 1,
-    "uncovered": []
-   }
-  },
-  "percent": 100.0,
+  "changed_statements": 0,
+  "covered": 0,
+  "files": {},
+  "percent": null,
   "unmeasured_files": []
  }
 }
