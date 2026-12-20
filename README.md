@@ -72,7 +72,7 @@ jobs:
         run: pytest -v --last-failed --no-cov --junitxml=.flaky/junit-retry-1.xml
 
       # Pin the release's commit SHA, with its tag as a comment, so Dependabot can bump both
-      - uses: Shirojoufu/Flaky-Tests@ec75748fc1a393599e37fe60872e412d57e89ae8 # v0.1.0
+      - uses: Shirojoufu/Flaky-Tests@c73969ab3e7ed98b315f6dafd63768e683f7898c # v0.2.0
         if: always() && steps.tests.outcome != 'skipped'
         with:
           junit: .flaky/junit.xml
