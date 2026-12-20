@@ -1,10 +1,10 @@
 # Flaky test report
 
-**Runs analysed:** 13 (12 on main, 1 from pull requests) · **Tests tracked:** 47 · **Flaky:** 0 (🔴 0 critical, 🟠 0 high, 🟡 0 medium, ⚪ 0 low) · **Consistently failing:** 0 · **Fixed flakes:** 0
+**Runs analysed:** 15 (13 on main, 2 from pull requests) · **Tests tracked:** 47 · **Flaky:** 0 (🔴 0 critical, 🟠 0 high, 🟡 0 medium, ⚪ 0 low) · **Consistently failing:** 0 · **Fixed flakes:** 0
 
 ## This run
 
-main (merge of #4) · commit `b64aa2d` · Merge pull request #4 from Shirojoufu/non-python-projects
+main (merge of #5) · commit `c73969a` · Release 0.2.0 (#5)
 
 All 47 tests passed.
 
@@ -16,26 +16,26 @@ No flaky tests detected: no test has both passed and failed on the same code.
 
 ```mermaid
 xychart-beta
-    title "First-attempt pass rate (%), last 13 runs"
-    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    title "First-attempt pass rate (%), last 15 runs"
+    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     y-axis "Pass rate" 0 --> 100
-    line [96.15, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+    line [96.15, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
 ```
 
 ```mermaid
 xychart-beta
-    title "Flaky failures per run, last 13 runs"
-    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    title "Flaky failures per run, last 15 runs"
+    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     y-axis "Flaky failures" 0 --> 1
-    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
 ```mermaid
 xychart-beta
-    title "Line coverage (%), last 13 runs"
-    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    title "Line coverage (%), last 15 runs"
+    x-axis "Run" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     y-axis "Coverage" 0 --> 100
-    line [88.65, 92.11, 92.13, 92.54, 92.26, 92.26, 92.3, 92.0, 91.96, 91.96, 91.96, 92.89, 92.89]
+    line [88.65, 92.11, 92.13, 92.54, 92.26, 92.26, 92.3, 92.0, 91.96, 91.96, 91.96, 92.89, 92.89, 92.89, 92.89]
 ```
 
 <details><summary>Run key</summary>
@@ -55,18 +55,14 @@ xychart-beta
 | 11 | `8016ecd` | main | 2026-10-22 |
 | 12 | `6c8ccbd` | PR #4 | 2026-12-20 |
 | 13 | `b64aa2d` | main (merge of #4) | 2026-12-20 |
+| 14 | `4a35e8b` | PR #5 | 2026-12-20 |
+| 15 | `c73969a` | main (merge of #5) | 2026-12-20 |
 
 </details>
 
 ## Coverage
 
-**Total:** 92.89% of 1097 statements (+0.93 vs main at `8016ecd`) · **This change:** 97.8% of 91 changed statements covered
-
-### Untested lines in this change
-
-| File | Uncovered changed lines |
-| --- | --- |
-| `flaky_detector/cli.py` | 121-122 |
+**Total:** 92.89% of 1097 statements (+0.00 vs main at `b64aa2d`) · **This change:** 100.0% of 1 changed statements covered
 
 ### Files no test executes
 

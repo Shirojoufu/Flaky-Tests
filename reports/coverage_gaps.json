@@ -1,16 +1,16 @@
 {
  "available": true,
- "run_index": 12,
- "sha": "b64aa2dd487b9cdbfc400fd6b68e5580a2589482",
+ "run_index": 14,
+ "sha": "c73969ab3e7ed98b315f6dafd63768e683f7898c",
  "percent": 92.89,
  "statements": 1097,
  "covered": 1019,
  "threshold": 80.0,
  "baseline": {
-  "run_index": 10,
-  "sha": "8016ecdda2578bb421fda4b4dd014f7acba27ae8",
-  "percent": 91.96,
-  "delta": 0.93
+  "run_index": 12,
+  "sha": "b64aa2dd487b9cdbfc400fd6b68e5580a2589482",
+  "percent": 92.89,
+  "delta": 0.0
  },
  "below_threshold": [
   {
@@ -34,46 +34,16 @@
   "flaky_detector/__main__.py"
  ],
  "diff": {
-  "changed_statements": 91,
-  "covered": 89,
+  "changed_statements": 1,
+  "covered": 1,
   "files": {
-   "flaky_detector/cli.py": {
-    "changed_statements": 18,
-    "covered": 16,
-    "uncovered": [
-     [
-      121,
-      122
-     ]
-    ]
-   },
-   "flaky_detector/deps_data.py": {
-    "changed_statements": 28,
-    "covered": 28,
-    "uncovered": []
-   },
-   "flaky_detector/fingerprint.py": {
-    "changed_statements": 2,
-    "covered": 2,
-    "uncovered": []
-   },
-   "flaky_detector/ingest.py": {
-    "changed_statements": 12,
-    "covered": 12,
-    "uncovered": []
-   },
-   "flaky_detector/junit.py": {
-    "changed_statements": 30,
-    "covered": 30,
-    "uncovered": []
-   },
-   "flaky_detector/report.py": {
+   "flaky_detector/__init__.py": {
     "changed_statements": 1,
     "covered": 1,
     "uncovered": []
    }
   },
-  "percent": 97.8,
+  "percent": 100.0,
   "unmeasured_files": []
  }
 }
