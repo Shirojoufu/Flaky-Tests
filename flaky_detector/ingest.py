@@ -9,10 +9,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import coverage_data
+from . import coverage_data, deps_data
 from .fingerprint import DEFAULT_EXTRA, PRECISE, Fingerprinter
 from .gitutil import changed_lines, is_null_sha, try_git
-from .junit import FAILURES, CaseResult, parse_junit
+from .junit import FAILURES, merge_suites
 from .store import SCHEMA_VERSION
 
 _MERGED_PR = (re.compile(r"^Merge pull request #(\d+)"), re.compile(r"\(#(\d+)\)\s*$"))
@@ -51,9 +51,10 @@ def github_context(env: dict[str, str]) -> dict:
 
 def build_record(
     *,
-    junit: Path,
+    junit: list[Path],
     reruns: list[Path],
     coverage: Path | None,
+    deps: Path | None = None,
     root: Path,
     env: dict[str, str],
     base_sha: str | None = None,
@@ -73,19 +74,24 @@ def build_record(
     if not context["merged_pr"]:
         context["merged_pr"] = merged_pr_number(try_git(["log", "-1", "--format=%s"], root))
 
-    attempts: dict[str, list[CaseResult]] = {key: [result] for key, result in parse_junit(junit).items()}
-    for path in reruns:
-        for key, result in parse_junit(path).items():
-            attempts.setdefault(key, []).append(result)
+    attempts, warnings = merge_suites(junit, reruns)
 
     raw = coverage_data.load(coverage) if coverage else None
     dependencies = coverage_data.dependencies_by_test(raw) if raw else {}
+    universe = {path.replace("\\", "/") for path in (raw or {}).get("files", {})}
+    if deps:
+        listed = deps_data.load(deps, root)
+        dependencies.update(listed)
+        universe |= deps_data.measurable_files(listed, root)
+        if listed and not listed.keys() & attempts.keys():
+            warnings.append(f"no test in {deps} matches a test in the JUnit report; keys are 'classname.name'")
+    for warning in warnings:
+        print(f"warning: {warning}", file=sys.stderr)
     fingerprinter = Fingerprinter(root, tree, extra, mode)
     test_files = {key: fingerprinter.files_for(dependencies.get(key)) for key in attempts}
 
     # Hash every measured file, not just the ones executed this run: analysis fingerprints each
     # test over the files it executed in *any* run, so it needs their hashes here too.
-    universe = {path.replace("\\", "/") for path in (raw or {}).get("files", {})}
     for files in test_files.values():
         universe.update(files or ())
     paths = sorted(universe)

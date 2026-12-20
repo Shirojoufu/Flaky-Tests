@@ -273,7 +273,8 @@ def _run_key(rows: list[dict]) -> list[str]:
 def _coverage_section(gaps: dict) -> list[str]:
     lines = ["## Coverage", ""]
     if not gaps["available"]:
-        return lines + ["No coverage data. Run pytest with `--cov --cov-context=test --cov-report=json`.", ""]
+        return lines + ["No coverage data for these runs. This section needs a coverage.py JSON report: in a Python project, "
+                        "run pytest with `--cov --cov-context=test --cov-report=json`.", ""]
     summary = f"**Total:** {gaps['percent']}% of {gaps['statements']} statements"
     if gaps["baseline"]:
         b = gaps["baseline"]

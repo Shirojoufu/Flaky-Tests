@@ -18,13 +18,13 @@ A test depends on:
 
 - the test file and any `conftest.py` above it
 - every source file the test actually executed (from per-test coverage, `--cov-context=test`)
-- dependency manifests and lockfiles (`pyproject.toml`, `requirements*.txt`, `uv.lock`, …)
+- dependency manifests and lockfiles (`pyproject.toml`, `uv.lock`, `package-lock.json`, `go.sum`, `Cargo.lock`, …)
 
 Each run records the hash of every measured file and which files each test executed. At analysis time, each test is **fingerprinted over every file it executed in any run**. A failing run often executes extra code, such as an error handler or the code path that broke, and it is still compared with passing runs of the same code. A change to any of those files still counts as new code.
 
 If the same test passes and fails with the same fingerprint, it is flaky. Changes to unrelated files don't change the fingerprint, so evidence builds up across many PRs and merges, not just reruns of the same commit. When the workflow retries a failed test and the retry passes, that also counts.
 
-When a test has no per-test coverage data, its fingerprint falls back to the whole git tree, so any change at all counts as new code. `--fingerprint-mode tree` forces that strict mode for every test.
+When a test has no per-test coverage data (or [`deps` entry](#other-languages)), its fingerprint falls back to the whole git tree, so any change at all counts as new code. `--fingerprint-mode tree` forces that strict mode for every test.
 
 Limitation: only files coverage measures are tracked. If a test reads a data file or runs code in a subprocess, add those files with the `fingerprint-extra` input (`--fingerprint-extra` on the command line).
 
@@ -114,6 +114,34 @@ reports/                                    latest analysis (refreshed on main p
 | `coverage_files.csv` | per-file coverage for the latest run |
 | `coverage_gaps.json` | files below threshold, files never executed, uncovered changed lines |
 
+## Several test suites
+
+If a workflow runs more than one suite, hand them over in one step, one path or glob per line. They are recorded as one run:
+
+```yaml
+        with:
+          junit: |
+            .flaky/unit.xml
+            .flaky/browser.xml
+          retry-junit: |
+            .flaky/unit-retry-*.xml
+            .flaky/browser-retry-*.xml
+```
+
+If two suites have a test with the same name, those tests are prefixed with their file's name (`unit:` and `browser:`), and a retry is matched by its file name starting with its suite's. A missing suite is reported as a warning, and the run fails only if none are found. Use `environment` for the same suite on different platforms, not for different suites.
+
+## Other languages
+
+The detector reads JUnit XML from any language. Without coverage.py data, though, each test is fingerprinted by the whole commit tree, so evidence only builds up from retries and repeated runs of one commit. To get per-test fingerprints, write a JSON file from whatever coverage your language has and pass it as `deps`. It maps each test's key in the JUnit report (`classname.name`) to the files that test executed, including its own test file:
+
+```json
+{
+  "tests/unit/stl.test.mjs.test.default, 1 sheet": ["index.html", "tests/unit/stl.test.mjs"]
+}
+```
+
+Paths are relative to the repository root. Absolute ones work too, and files outside the repository are ignored. Tests that aren't listed keep the whole-tree fingerprint. If several suites share a test name, use its prefixed key (`unit:…`). Coverage percentages still need coverage.py.
+
 ## Coverage configuration
 
 Per-test fingerprints need coverage with per-test contexts in the JSON report. Add `pytest-cov` to your test dependencies, and include your tests in `source` so fingerprints cover test code (test files are left out of the reported percentages):
@@ -128,7 +156,7 @@ Per-test fingerprints need coverage with per-test contexts in the JSON report. A
    show_contexts = true
    ```
 
-If coverage isn't set up, leave out the `coverage` input. Fingerprints then fall back to the whole commit tree.
+If coverage isn't set up, leave out the `coverage` input (see [Other languages](#other-languages) for projects not in Python). Fingerprints then fall back to the whole commit tree.
 
 ## Backfilling from past Actions runs
 

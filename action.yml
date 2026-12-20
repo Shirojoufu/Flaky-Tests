@@ -7,13 +7,21 @@ branding:
 
 inputs:
   junit:
-    description: JUnit XML from the test run.
+    description: >
+      JUnit XML from the test run. To record several suites as one run, give several files or globs,
+      one per line.
     required: true
   retry-junit:
-    description: JUnit XML from retries of failed tests. Globs allowed; missing files are ignored.
+    description: >
+      JUnit XML from retries of failed tests. Globs allowed, one per line; missing files are ignored.
     default: ""
   coverage:
     description: coverage.py JSON report made with `--cov-context=test` and `show_contexts = true`.
+    default: ""
+  deps:
+    description: >
+      JSON file mapping each test's JUnit key (`classname.name`) to the files it executed, for precise
+      fingerprints without coverage.py.
     default: ""
   environment:
     description: >
@@ -75,6 +83,7 @@ runs:
         JUNIT: ${{ inputs.junit }}
         RETRY_JUNIT: ${{ inputs.retry-junit }}
         COVERAGE: ${{ inputs.coverage }}
+        DEPS: ${{ inputs.deps }}
         FINGERPRINT_EXTRA: ${{ inputs.fingerprint-extra }}
         ENVIRONMENT: ${{ inputs.environment }}
         BRANCH: ${{ inputs.history-branch }}
@@ -85,9 +94,14 @@ runs:
         store="$RUNNER_TEMP/flaky-history/runs"
         report="$RUNNER_TEMP/flaky-report"
         "$fd" fetch-history --branch "$BRANCH" --store "$store"
-        args=(--junit "$JUNIT" --store "$store")
-        if [ -n "$RETRY_JUNIT" ]; then args+=(--rerun "$RETRY_JUNIT"); fi
+        # One path or glob per line. A read loop, because macOS's bash has no mapfile.
+        lines() { while IFS= read -r line; do if [ -n "$line" ]; then args+=("$line"); fi; done <<< "$1"; }
+        args=(--junit)
+        lines "$JUNIT"
+        args+=(--store "$store")
+        if [ -n "$RETRY_JUNIT" ]; then args+=(--rerun); lines "$RETRY_JUNIT"; fi
         if [ -n "$COVERAGE" ]; then args+=(--coverage "$COVERAGE"); fi
+        if [ -n "$DEPS" ]; then args+=(--deps "$DEPS"); fi
         if [ -n "$ENVIRONMENT" ]; then args+=(--environment "$ENVIRONMENT"); fi
         if [ -n "$FINGERPRINT_EXTRA" ]; then
           read -ra extra <<< "$FINGERPRINT_EXTRA"
