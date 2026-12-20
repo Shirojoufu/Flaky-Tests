@@ -25,6 +25,17 @@ DEFAULT_EXTRA = (
     "Pipfile.lock",
     "pytest.ini",
     "tox.ini",
+    "package.json",
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "bun.lock",
+    "go.mod",
+    "go.sum",
+    "Cargo.toml",
+    "Cargo.lock",
+    "Gemfile.lock",
 )
 
 PRECISE = "precise"
@@ -57,14 +68,15 @@ class Fingerprinter:
         )
 
     def files_for(self, dependencies: dict | None) -> list[str] | None:
-        """Files a test depends on in this run, given its entry from ``dependencies_by_test``.
+        """Files a test depends on in this run, given its per-test coverage or deps entry.
 
         ``None`` without per-test coverage (or in tree mode): the whole git tree stands in.
         """
         if self.mode == TREE or not dependencies:
             return None
         test_file = dependencies["file"]
-        return sorted({test_file, *dependencies["deps"], *self._conftests(test_file), *self._extra})
+        own = {test_file, *self._conftests(test_file)} if test_file else set()
+        return sorted({*own, *dependencies["deps"], *self._extra})
 
     def for_test(self, files: list[str] | None) -> tuple[str, str]:
         """``(fingerprint, kind)`` of a test in this run alone."""

@@ -33,10 +33,14 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     ingest = commands.add_parser("ingest", help="record one run's test and coverage results")
-    ingest.add_argument("--junit", type=Path, required=True, help="JUnit XML from the main test run")
+    ingest.add_argument("--junit", nargs="+", required=True, metavar="PATH",
+                        help="JUnit XML from the main test run; several files or globs are merged into one run")
     ingest.add_argument("--rerun", nargs="*", default=[], metavar="PATH",
                         help="JUnit XML from retries of failed tests (globs allowed, missing files ignored)")
     ingest.add_argument("--coverage", type=Path, help="coverage.py JSON report made with --cov-context=test")
+    ingest.add_argument("--deps", type=Path,
+                        help="JSON object mapping each test's JUnit key to the files it executed, for "
+                             "projects without coverage.py")
     ingest.add_argument("--store", type=Path, required=True, help="directory of run records")
     ingest.add_argument("--root", type=Path, default=Path("."), help="repository root (default: .)")
     ingest.add_argument("--base-sha", help="commit to diff against for diff coverage (default: from the event)")
@@ -100,26 +104,40 @@ def _history_options(parser: argparse.ArgumentParser) -> None:
 
 
 def _ingest(args: argparse.Namespace) -> int:
-    if not args.junit.is_file():
-        print(f"error: JUnit report {args.junit} not found; did the test run crash?", file=sys.stderr)
+    junit = _expand(args.junit)
+    missing = [pattern for pattern in args.junit if not _expand([pattern])]
+    if not junit:
+        print(f"error: JUnit report {', '.join(missing)} not found; did the test run crash?", file=sys.stderr)
         return 2
+    for pattern in missing:
+        print(f"::warning title=Test results missing::JUnit report {pattern} not found; did that suite crash?",
+              file=sys.stderr)
     coverage = args.coverage
     if coverage and not coverage.is_file():
         print(f"warning: coverage report {coverage} not found; continuing without coverage", file=sys.stderr)
         coverage = None
-    record = build_record(
-        junit=args.junit,
-        reruns=_expand(args.rerun),
-        coverage=coverage,
-        root=args.root.resolve(),
-        env=dict(os.environ),
-        base_sha=args.base_sha,
-        exclude=tuple(args.exclude),
-        extra=(*DEFAULT_EXTRA, *args.fingerprint_extra),
-        mode=args.fingerprint_mode,
-        environment=args.environment,
-        now=args.timestamp,
-    )
+    deps = args.deps
+    if deps and not deps.is_file():
+        print(f"warning: dependency file {deps} not found; continuing without it", file=sys.stderr)
+        deps = None
+    try:
+        record = build_record(
+            junit=junit,
+            reruns=_expand(args.rerun),
+            coverage=coverage,
+            deps=deps,
+            root=args.root.resolve(),
+            env=dict(os.environ),
+            base_sha=args.base_sha,
+            exclude=tuple(args.exclude),
+            extra=(*DEFAULT_EXTRA, *args.fingerprint_extra),
+            mode=args.fingerprint_mode,
+            environment=args.environment,
+            now=args.timestamp,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     print(save_run(record, args.store))
     return 0
 
@@ -184,4 +202,4 @@ def _expand(patterns: list[str]) -> list[Path]:
     for pattern in patterns:
         matches = sorted(glob.glob(pattern)) or ([pattern] if Path(pattern).is_file() else [])
         paths += [Path(match) for match in matches]
-    return paths
+    return list(dict.fromkeys(paths))

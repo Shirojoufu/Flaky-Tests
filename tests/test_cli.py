@@ -123,3 +123,17 @@ def test_changed_lines_parses_added_and_modified_lines(repo):
     head = commit(repo, {"a.py": "1\ntwo\n3\n4\n", "b.py": "+++ tricky\n"}, "head")
 
     assert changed_lines(base, head, repo) == {"a.py": {2, 4}, "b.py": {1}}
+
+
+def test_ingest_merges_globs_and_warns_about_a_missing_suite(repo, tmp_path, monkeypatch, capsys):
+    commit(repo, {"package-lock.json": "{}"}, "initial")
+    for name in ("unit", "browser"):
+        (tmp_path / f"{name}.junit.xml").write_text(
+            f'<testsuite><testcase classname="{name}" name="ok"/></testsuite>', encoding="utf-8")
+
+    assert main(["ingest", "--junit", str(tmp_path / "*.junit.xml"), str(tmp_path / "gone.xml"),
+                 "--store", str(tmp_path / "runs"), "--root", str(repo)]) == 0
+
+    [run] = load_runs(tmp_path / "runs")
+    assert list(run["tests"]) == ["browser.ok", "unit.ok"]
+    assert "gone.xml not found" in capsys.readouterr().err
